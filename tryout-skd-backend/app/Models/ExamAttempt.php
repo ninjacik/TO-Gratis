@@ -23,4 +23,10 @@ class ExamAttempt extends Model
     {
         return $this->hasMany(UserAnswer::class);
     }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
 }

@@ -49,7 +49,7 @@ export default function LoginPage() {
       <div className="max-w-md w-full bg-white rounded-3xl p-8 shadow-lg space-y-6">
         <div className="text-center">
           <span className="text-xs font-bold bg-blue-50 text-[#17407a] px-3 py-1 rounded-full">
-            AKUN PEJUANG NIP 2026
+            CIKADEMY
           </span>
           <h1 className="text-2xl font-bold mt-3">
             {isRegister ? 'Daftar Akun Baru' : 'Masuk ke Tryout SKD'}

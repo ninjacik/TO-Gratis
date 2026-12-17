@@ -98,4 +98,43 @@ class ExamController extends Controller
 
         return response()->json($attempt);
     }
+
+    // 5. Ambil Detail Rapor & Pembahasan (termasuk bobot TKP 1-5)
+    public function report($attemptId)
+    {
+        $attempt = ExamAttempt::with([
+            'package',
+            'answers.option',
+            'package.questions.options',
+        ])->findOrFail($attemptId);
+
+        // Tampilkan bobot point_weight setelah data diambil
+        $attempt->package->questions->each(function ($question) {
+            $question->options->each->makeVisible('point_weight');
+        });
+
+        $answersMap = $attempt->answers->keyBy('question_id');
+
+        return response()->json([
+            'attempt' => $attempt,
+            'answers_map' => $answersMap,
+        ]);
+    }
+
+    // 6. Leaderboard Nasional & Filter Instansi
+    public function leaderboard(Request $request)
+    {
+        $query = ExamAttempt::with('user:id,name,province,target_institution')
+            ->where('status', 'completed')
+            ->orderByDesc('total_score')
+            ->orderBy('finished_at');
+
+        if ($request->filled('institution')) {
+            $query->whereHas('user', function ($q) use ($request) {
+                $q->where('target_institution', $request->institution);
+            });
+        }
+
+        return response()->json($query->take(20)->get());
+    }
 }

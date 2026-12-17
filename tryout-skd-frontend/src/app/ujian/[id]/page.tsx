@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { fetchApi } from '@/lib/api';
 
@@ -19,15 +19,9 @@ interface Question {
   options: Option[];
 }
 
-function formatTimer(seconds: number) {
-  const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
-  const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
-  const s = String(seconds % 60).padStart(2, '0');
-  return `${h}:${m}:${s}`;
-}
-
 function CatExamContent() {
-  const { id } = useParams();
+  const params = useParams();
+  const id = Array.isArray(params?.id) ? params.id[0] : params?.id;
   const router = useRouter();
 
   const [attemptId, setAttemptId] = useState<number | null>(null);
@@ -36,14 +30,6 @@ function CatExamContent() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, { optionId: number | null; doubtful: boolean }>>({});
   const [saving, setSaving] = useState(false);
-  const [result, setResult] = useState<any>(null);
-  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
-
-  const handleFinish = useCallback(async () => {
-    if (!attemptId) return;
-    const rapor = await fetchApi(`/attempts/${attemptId}/finish`, { method: 'POST' });
-    setResult(rapor);
-  }, [attemptId]);
 
   useEffect(() => {
     if (!id) return;
@@ -52,7 +38,6 @@ function CatExamContent() {
         setAttemptId(data.attempt.id);
         setPkgTitle(data.package.title);
         setQuestions(data.package.questions);
-        setSecondsLeft(data.remaining_seconds ?? 6000);
 
         const mapped: Record<number, { optionId: number | null; doubtful: boolean }> = {};
         Object.values(data.saved_answers || {}).forEach((ans: any) => {
@@ -65,21 +50,6 @@ function CatExamContent() {
       })
       .catch((err) => console.error('Gagal memulai sesi:', err));
   }, [id]);
-
-  // Countdown Timer 1 detik + Auto-Submit saat 00:00:00
-  useEffect(() => {
-    if (secondsLeft === null || result) return;
-    if (secondsLeft <= 0) {
-      handleFinish();
-      return;
-    }
-
-    const timer = setInterval(() => {
-      setSecondsLeft((prev) => (prev !== null && prev > 0 ? prev - 1 : 0));
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [secondsLeft, result, handleFinish]);
 
   const handleSave = async (questionId: number, optionId: number | null, doubtful: boolean) => {
     setAnswers((prev) => ({ ...prev, [questionId]: { optionId, doubtful } }));
@@ -100,74 +70,35 @@ function CatExamContent() {
     }
   };
 
-  if (result) {
+  const handleFinish = async () => {
+    if (!attemptId) return;
+    await fetchApi(`/attempts/${attemptId}/finish`, { method: 'POST' });
+    router.push(`/rapor/${attemptId}`);
+  };
+
+  const currentQ = questions[currentIndex];
+  if (!currentQ) {
     return (
-      <main className="min-h-screen bg-slate-100 p-6 flex items-center justify-center text-slate-900">
-        <div className="max-w-xl w-full bg-white rounded-3xl p-8 shadow-lg space-y-6 text-center">
-          <span
-            className={`inline-block px-4 py-1.5 rounded-full text-sm font-bold ${
-              result.is_passed_pg ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-            }`}
-          >
-            {result.is_passed_pg ? 'LULUS PASSING GRADE' : 'BELUM MEMENUHI PASSING GRADE'}
-          </span>
-          <div>
-            <p className="text-sm text-slate-500">Total Skor SKD Anda</p>
-            <p className="text-5xl font-extrabold text-[#17407a] mt-1">{result.total_score}</p>
-          </div>
-          <div className="grid grid-cols-3 gap-3">
-            <div className="bg-slate-50 p-4 rounded-2xl">
-              <p className="text-xs text-slate-500">TWK (PG 65)</p>
-              <p className="text-2xl font-bold mt-1">{result.score_twk}</p>
-            </div>
-            <div className="bg-slate-50 p-4 rounded-2xl">
-              <p className="text-xs text-slate-500">TIU (PG 80)</p>
-              <p className="text-2xl font-bold mt-1">{result.score_tiu}</p>
-            </div>
-            <div className="bg-slate-50 p-4 rounded-2xl">
-              <p className="text-xs text-slate-500">TKP (PG 166)</p>
-              <p className="text-2xl font-bold mt-1">{result.score_tkp}</p>
-            </div>
-          </div>
-          <button
-            onClick={() => router.push('/')}
-            className="w-full bg-[#17407a] text-white font-semibold py-3 rounded-xl"
-          >
-            Kembali ke Beranda
-          </button>
-        </div>
+      <main className="min-h-screen bg-[#e8ecf2] p-10 text-center text-[#0c092a] font-medium">
+        Menyiapkan lembar ujian CAT...
       </main>
     );
   }
 
-  const currentQ = questions[currentIndex];
-  if (!currentQ) return <div className="p-10 text-center">Menyiapkan lembar ujian CAT...</div>;
-
   const currentAns = answers[currentQ.id] || { optionId: null, doubtful: false };
-  const isCriticalTime = secondsLeft !== null && secondsLeft < 600;
 
   return (
     <main className="min-h-screen bg-slate-100 flex flex-col text-slate-900">
-      <header className="bg-[#17407a] text-white px-6 py-4 flex items-center justify-between gap-4">
+      <header className="bg-[#17407a] text-white px-6 py-4 flex items-center justify-between">
         <div>
           <h1 className="font-bold text-lg">{pkgTitle}</h1>
           <p className="text-xs text-blue-200">
             Soal No. {currentQ.question_number} • Kategori {currentQ.category} ({currentQ.topic_label})
           </p>
         </div>
-
-        <div className="flex items-center gap-3">
-          <span className="text-xs bg-white/15 px-3 py-1.5 rounded-lg hidden sm:inline">
-            {saving ? 'Menyimpan...' : 'Tersimpan ke MySQL ✓'}
-          </span>
-          <div
-            className={`font-mono font-bold text-lg px-4 py-1.5 rounded-xl tracking-wider ${
-              isCriticalTime ? 'bg-rose-600 animate-pulse' : 'bg-[#0f2d59]'
-            }`}
-          >
-            {secondsLeft !== null ? formatTimer(secondsLeft) : '01:40:00'}
-          </div>
-        </div>
+        <span className="text-xs bg-white/15 px-3 py-1.5 rounded-lg">
+          {saving ? 'Menyimpan...' : 'Tersimpan ke MySQL ✓'}
+        </span>
       </header>
 
       <div className="max-w-6xl w-full mx-auto p-6 grid md:grid-cols-12 gap-6 flex-1">
@@ -258,7 +189,13 @@ function CatExamContent() {
 
 export default function CatExamPage() {
   return (
-    <Suspense fallback={<div className="p-10 text-center">Memuat ruang ujian CAT...</div>}>
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#e8ecf2] p-10 text-center text-[#0c092a] font-medium">
+          Menyiapkan lembar ujian CAT...
+        </main>
+      }
+    >
       <CatExamContent />
     </Suspense>
   );

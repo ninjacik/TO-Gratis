@@ -18,4 +18,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/packages/{id}/start', [ExamController::class, 'start']);
     Route::post('/attempts/{attemptId}/answer', [ExamController::class, 'saveAnswer']);
     Route::post('/attempts/{attemptId}/finish', [ExamController::class, 'finish']);
+    Route::get('/attempts/{attemptId}/report', [ExamController::class, 'report']);
+    Route::get('/leaderboard', [ExamController::class, 'leaderboard']);
+
+    Route::get('/attempts/{attemptId}/report', [ExamController::class, 'report']);
+    Route::get('/leaderboard', [ExamController::class, 'leaderboard']);
 });
