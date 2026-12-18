@@ -121,7 +121,7 @@ export default function HomePage() {
   const featuredPackage = packages[0];
 
   return (
-    <main className="min-h-screen w-full bg-[#17407a] text-[#0c092a]">
+    <main className="min-h-screen w-full bg-[#17407a] text-[#0c092a] bg-navy-ornament">
       <div className="w-full min-h-screen grid md:grid-cols-[230px_minmax(0,1fr)] lg:grid-cols-[250px_minmax(0,1fr)]">
         {/* Sidebar Navigasi (Prototype Style) */}
         <aside className="bg-white m-2 md:mr-0 rounded-[22px] p-4 flex flex-col justify-between gap-4">
@@ -153,6 +153,16 @@ export default function HomePage() {
             >
               Peringkat
             </button>
+
+            {user?.role === 'admin' && (
+            <button
+              onClick={() => router.push('/admin')}
+              className="w-full text-left px-4 py-2.5 rounded-[14px] text-sm font-semibold text-[#0f2d59] bg-[#ffd45c]/30 hover:bg-[#ffd45c]/60 transition"
+            >
+              Admin Bank Soal
+            </button>
+            )}
+
             <div className="h-px bg-[#e6e5ef] my-2 mx-2" />
             {user ? (
               <button
@@ -250,7 +260,7 @@ export default function HomePage() {
 
             {/* Hero Banner Biru Terang */}
             {featuredPackage && (
-              <div className="bg-[#2d5a99] rounded-[20px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="bg-[#2d5a99] rounded-[20px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hias-kartu">
                 <div>
                   <p className="text-lg font-bold">{featuredPackage.title}</p>
                   <p className="text-xs text-blue-100 mt-0.5">
@@ -424,8 +434,9 @@ export default function HomePage() {
                     onClick={() => router.push('/peringkat')}
                     className="w-full border-2 border-[#e6e5ef] hover:bg-[#eaf0f9] hover:border-[#dbe7f7] text-[#0c092a] text-xs font-semibold py-2.5 rounded-[14px] transition"
                   >
-                    Lihat 10 besar &amp; filter instansi
+                  Lihat 10 besar &amp; filter instansi
                   </button>
+                  
                 </div>
               </div>
             </div>

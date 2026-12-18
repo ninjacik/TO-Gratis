@@ -83,7 +83,7 @@ export default function LeaderboardPage() {
   const listRows = rows.slice(3);
 
   return (
-    <main className="min-h-screen w-full bg-[#17407a] text-[#0c092a] flex flex-col">
+    <main className="min-h-screen w-full bg-[#17407a] text-[#0c092a] flex flex-col bg-navy-ornament">
       {/* Header Navy Full-Width */}
       <header className="px-5 md:px-8 py-4 text-white flex items-center justify-between gap-3 shrink-0">
         <button

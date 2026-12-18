@@ -24,3 +24,74 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Ornamen geometris transparan seperti prototype */
+.bg-navy-ornament {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.bg-navy-ornament::before,
+.bg-navy-ornament::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.bg-navy-ornament::before {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  top: -90px;
+  right: -80px;
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 0 0 34px rgba(255, 255, 255, 0.06),
+    0 0 0 74px rgba(255, 255, 255, 0.04);
+}
+
+.bg-navy-ornament::after {
+  width: 130px;
+  height: 130px;
+  border-radius: 30px;
+  top: 170px;
+  left: -60px;
+  transform: rotate(28deg);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+/* Ornamen untuk kartu/banner biru (Hero Beranda & Grafik Rapor) */
+.hias-kartu {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.hias-kartu::before,
+.hias-kartu::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hias-kartu::before {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  right: -50px;
+  top: -60px;
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.hias-kartu::after {
+  width: 80px;
+  height: 80px;
+  border-radius: 20px;
+  left: -28px;
+  bottom: -30px;
+  transform: rotate(24deg);
+  background: rgba(255, 255, 255, 0.13);
+}
