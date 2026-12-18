@@ -129,6 +129,10 @@ class ExamController extends Controller
             ->orderByDesc('total_score')
             ->orderBy('finished_at');
 
+        if ($request->filled('package_id') && $request->package_id !== 'all') {
+            $query->where('tryout_package_id', $request->package_id);
+        }
+
         if ($request->filled('institution')) {
             $query->whereHas('user', function ($q) use ($request) {
                 $q->where('target_institution', $request->institution);
@@ -136,5 +140,16 @@ class ExamController extends Controller
         }
 
         return response()->json($query->take(20)->get());
+    }
+
+    //7. Riwayat User
+    public function myAttempts(Request $request)
+    {
+        $attempts = ExamAttempt::with('package:id,title,type,pg_twk,pg_tiu,pg_tkp')
+        -> where('user_id',$request -> user()->id)
+        ->orderByDesc('created_at')
+        ->get();
+
+        return response()->json($attempts);
     }
 }

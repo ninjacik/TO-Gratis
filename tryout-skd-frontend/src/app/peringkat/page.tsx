@@ -4,8 +4,15 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fetchApi } from '@/lib/api';
 
+interface TryoutPackage {
+  id: number;
+  title: string;
+  type: string;
+}
+
 interface LeaderboardRow {
   id: number;
+  tryout_package_id: number;
   total_score: number;
   score_twk: number;
   score_tiu: number;
@@ -17,6 +24,11 @@ interface LeaderboardRow {
     name: string;
     province?: string;
     target_institution?: string;
+  };
+  package?: {
+    id: number;
+    title: string;
+    type: string;
   };
 }
 
@@ -40,29 +52,56 @@ const getInitials = (name?: string) => {
 
 export default function LeaderboardPage() {
   const router = useRouter();
+  const [packages, setPackages] = useState<TryoutPackage[]>([]);
+  const [selectedPackage, setSelectedPackage] = useState<string>('all');
   const [rows, setRows] = useState<LeaderboardRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filterInstansi, setFilterInstansi] = useState<'SEMUA' | 'SAMA'>('SEMUA');
   const [user, setUser] = useState<UserProfile | null>(null);
 
+  // 1. Ambil profil user dari localStorage & daftar paket dari API
   useEffect(() => {
     const saved = localStorage.getItem('skd_user');
-    const parsed: UserProfile | null = saved ? JSON.parse(saved) : null;
-    setUser(parsed);
+    if (saved) {
+      try {
+        setUser(JSON.parse(saved));
+      } catch {
+        setUser(null);
+      }
+    }
 
-    const query =
-      filterInstansi === 'SAMA' && parsed?.target_institution
-        ? `?institution=${encodeURIComponent(parsed.target_institution)}`
-        : '';
+    fetchApi('/packages')
+      .then((data) => setPackages(Array.isArray(data) ? data : []))
+      .catch(() => setPackages([]));
+  }, []);
+
+  // 2. Ambil ulang leaderboard setiap filter paket atau instansi berubah
+  useEffect(() => {
+    const params = new URLSearchParams();
+
+    if (selectedPackage !== 'all') {
+      params.set('package_id', selectedPackage);
+    }
+
+    if (filterInstansi === 'SAMA' && user?.target_institution) {
+      params.set('institution', user.target_institution);
+    }
+
+    const queryString = params.toString() ? `?${params.toString()}` : '';
 
     setLoading(true);
     setError('');
-    fetchApi(`/leaderboard${query}`)
+    fetchApi(`/leaderboard${queryString}`)
       .then((data) => setRows(Array.isArray(data) ? data : []))
       .catch((err: any) => setError(err.message || 'Gagal memuat data peringkat.'))
       .finally(() => setLoading(false));
-  }, [filterInstansi]);
+  }, [selectedPackage, filterInstansi, user?.target_institution]);
+
+  const activePackageTitle =
+    selectedPackage === 'all'
+      ? 'Semua Paket Ujian'
+      : packages.find((p) => String(p.id) === selectedPackage)?.title || 'Paket Terpilih';
 
   const myIndex = user?.id
     ? rows.findIndex((r) => r.user?.id === user.id)
@@ -112,7 +151,8 @@ export default function LeaderboardPage() {
           <div className="bg-[#ffd45c] text-[#4a2200] rounded-[18px] px-5 py-3.5 text-sm shadow-sm">
             {myRank && myRow ? (
               <>
-                <b className="text-base mr-1">#{myRank}</b> Peringkat kamu (
+                <b className="text-base mr-1">#{myRank}</b> Peringkat kamu pada{' '}
+                <b>{activePackageTitle}</b> (
                 {filterInstansi === 'SAMA' && user?.target_institution
                   ? user.target_institution
                   : 'Nasional'}
@@ -120,8 +160,8 @@ export default function LeaderboardPage() {
               </>
             ) : (
               <>
-                <b>Belum masuk peringkat</b> — selesaikan tryout untuk melihat posisimu di{' '}
-                {filterInstansi === 'SAMA' ? 'instansi ini' : 'skala nasional'}.
+                <b>Belum masuk peringkat</b> pada <b>{activePackageTitle}</b> — selesaikan
+                paket ini untuk melihat posisimu.
               </>
             )}
           </div>
@@ -181,7 +221,7 @@ export default function LeaderboardPage() {
           </div>
         </div>
 
-        {/* Kolom Kanan (Sheet Biru Muda): Filter & Daftar Peringkat #4 dst */}
+        {/* Kolom Kanan (Sheet Biru Muda): Filter Paket & Instansi + Daftar Peringkat #4 dst */}
         <div className="bg-[#eaf0f9] rounded-[28px] p-5 md:p-6 flex flex-col gap-3 min-h-[420px]">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <b className="text-base md:text-lg">Daftar Peringkat</b>
@@ -209,9 +249,33 @@ export default function LeaderboardPage() {
             </div>
           </div>
 
+          {/* Dropdown Pilih Paket Ujian */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <label
+              htmlFor="filter-paket"
+              className="text-xs font-semibold text-[#0f2d59] shrink-0"
+            >
+              Paket Ujian:
+            </label>
+            <select
+              id="filter-paket"
+              value={selectedPackage}
+              onChange={(e) => setSelectedPackage(e.target.value)}
+              className="flex-1 bg-white border-2 border-[#e6e5ef] focus:border-[#17407a] outline-none rounded-[14px] px-3.5 py-2 text-xs font-semibold text-[#0c092a] transition"
+            >
+              <option value="all">Semua Paket Ujian</option>
+              {packages.map((pkg) => (
+                <option key={pkg.id} value={String(pkg.id)}>
+                  {pkg.title} ({pkg.type})
+                </option>
+              ))}
+            </select>
+          </div>
+
           <p className="text-xs text-[#6b6887]">
+            {activePackageTitle} •{' '}
             {filterInstansi === 'SAMA' && user?.target_institution
-              ? `Menampilkan pesaing pada: ${user.target_institution}`
+              ? `Instansi: ${user.target_institution}`
               : 'Peringkat 4–20 Nasional'}
           </p>
 
@@ -272,6 +336,9 @@ export default function LeaderboardPage() {
                         >
                           {row.is_passed_pg ? 'Lulus PG' : 'Belum PG'}
                         </span>
+                        {selectedPackage === 'all' && row.package?.title && (
+                          <> • {row.package.title}</>
+                        )}
                       </p>
                     </div>
                     <div className="text-right text-[11px] text-[#6b6887] shrink-0 hidden sm:block">

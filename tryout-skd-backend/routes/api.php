@@ -33,4 +33,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/questions/{questionId}', [AdminQuestionController::class, 'destroy']);
     });
 
+    Route::get('/my-attempts', [ExamController::class, 'myAttempts']);
+
 });

@@ -141,7 +141,7 @@ export default function HomePage() {
             </button>
             <button
               onClick={() =>
-                router.push(user && featuredPackage ? `/ujian/${featuredPackage.id}` : '/login')
+                router.push(user ? `/ujian` : '/login')
               }
               className="w-full text-left px-4 py-2.5 rounded-[14px] text-sm text-[#6b6887] hover:bg-[#eaf0f9] hover:text-[#0f2d59] transition"
             >
@@ -152,6 +152,13 @@ export default function HomePage() {
               className="w-full text-left px-4 py-2.5 rounded-[14px] text-sm text-[#6b6887] hover:bg-[#eaf0f9] hover:text-[#0f2d59] transition"
             >
               Peringkat
+            </button>
+
+            <button 
+              onClick={() => router.push('/riwayat')}
+              className='w-full text-left px-4 py-2.5 rounded-[14px] text-sm text-[#6b6887] hover:bg-[#eaf0f9] hover:text-[#0f2d59] transition'
+            >
+              Riwayat Ujian 
             </button>
 
             {user?.role === 'admin' && (
