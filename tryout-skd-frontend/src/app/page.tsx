@@ -122,99 +122,6 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen w-full bg-[#17407a] text-[#0c092a] bg-navy-ornament">
-      <div className="w-full min-h-screen grid md:grid-cols-[230px_minmax(0,1fr)] lg:grid-cols-[250px_minmax(0,1fr)]">
-        {/* Sidebar Navigasi (Prototype Style) */}
-        <aside className="bg-white m-2 md:mr-0 rounded-[22px] p-4 flex flex-col justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="px-3 pb-3 pt-1">
-              <strong className="text-lg text-[#0f2d59] tracking-tight block">
-                CIKADEMY
-              </strong>
-              <span className="text-[11px] text-[#6b6887]">Tryout SKD CPNS 2026</span>
-            </div>
-
-            <button
-              onClick={() => router.push('/')}
-              className="w-full text-left px-4 py-2.5 rounded-[14px] text-sm font-bold bg-[#eaf0f9] text-[#0f2d59]"
-            >
-              Beranda
-            </button>
-            <button
-              onClick={() =>
-                router.push(user ? `/ujian` : '/login')
-              }
-              className="w-full text-left px-4 py-2.5 rounded-[14px] text-sm text-[#6b6887] hover:bg-[#eaf0f9] hover:text-[#0f2d59] transition"
-            >
-              Ujian CAT
-            </button>
-            <button
-              onClick={() => router.push('/peringkat')}
-              className="w-full text-left px-4 py-2.5 rounded-[14px] text-sm text-[#6b6887] hover:bg-[#eaf0f9] hover:text-[#0f2d59] transition"
-            >
-              Peringkat
-            </button>
-
-            <button 
-              onClick={() => router.push('/riwayat')}
-              className='w-full text-left px-4 py-2.5 rounded-[14px] text-sm text-[#6b6887] hover:bg-[#eaf0f9] hover:text-[#0f2d59] transition'
-            >
-              Riwayat Ujian 
-            </button>
-
-            {user?.role === 'admin' && (
-            <button
-              onClick={() => router.push('/admin')}
-              className="w-full text-left px-4 py-2.5 rounded-[14px] text-sm font-semibold text-[#0f2d59] bg-[#ffd45c]/30 hover:bg-[#ffd45c]/60 transition"
-            >
-              Admin Bank Soal
-            </button>
-            )}
-
-            <div className="h-px bg-[#e6e5ef] my-2 mx-2" />
-            {user ? (
-              <button
-                onClick={handleLogout}
-                className="w-full text-left px-4 py-2.5 rounded-[14px] text-sm text-rose-700 hover:bg-rose-50 transition font-medium"
-              >
-                Keluar Akun
-              </button>
-            ) : (
-              <Link
-                href="/login"
-                className="block w-full text-left px-4 py-2.5 rounded-[14px] text-sm font-semibold text-[#17407a] hover:bg-[#eaf0f9] transition"
-              >
-                Masuk / Daftar →
-              </Link>
-            )}
-          </div>
-
-          {/* Info Singkat Akun di Bawah Sidebar */}
-          <div className="bg-[#eaf0f9] rounded-[16px] p-3 text-xs">
-            {!authChecked ? (
-              <p className="text-[#6b6887]">Memeriksa sesi login...</p>
-            ) : user ? (
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-[#dbe7f7] text-[#0f2d59] font-bold grid place-items-center shrink-0">
-                  {getInitials(user.name)}
-                </div>
-                <div className="min-w-0">
-                  <p className="font-bold text-[#0c092a] truncate">{user.name}</p>
-                  <p className="text-[11px] text-[#6b6887] truncate">
-                    {user.is_premium ? 'Premium' : 'Peserta Biasa'}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-1.5">
-                <p className="font-semibold text-[#0f2d59]">Belum Masuk</p>
-                <p className="text-[11px] text-[#6b6887]">
-                  Login untuk menyimpan progres ujian &amp; peringkat.
-                </p>
-              </div>
-            )}
-          </div>
-        </aside>
-
         {/* Konten Utama Kanan */}
         <div className="flex flex-col min-w-0">
           {/* Header Atas Navy */}
@@ -449,7 +356,6 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-      </div>
     </main>
   );
 }
